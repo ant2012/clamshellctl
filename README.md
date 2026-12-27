@@ -1,0 +1,52 @@
+# clamshellctl
+
+Keeps a MacBook fully running with its lid closed while it is on AC power, with no external display, keyboard or mouse. On battery, the Mac sleeps normally, even if you unplug it with the lid already closed.
+
+It is a small command-line tool with a background daemon that starts at boot. There is no GUI.
+
+**Requires** macOS 27 on Apple Silicon. It has been tested on one Mac so far: see [what is and isn't tested](docs/testing.md).
+
+## Install
+
+You need the Xcode Command Line Tools (`xcode-select --install`).
+
+```bash
+git clone https://github.com/ant2012/clamshellctl.git
+cd clamshellctl
+swift build -c release
+sudo .build/release/clamshellctl enable
+```
+
+To update, pull the changes and run the last two commands again.
+
+## Use
+
+```text
+sudo clamshellctl enable     Start the daemon, now and at every boot
+sudo clamshellctl disable    Stop the daemon and restore normal sleep
+clamshellctl status          Show the current state
+clamshellctl logs [-f]       Show events from the last 24 hours, or follow new ones
+```
+
+## Good to know
+
+- While enabled and on AC, **all** sleep is blocked, including idle sleep and Apple menu > Sleep.
+- The Mac keeps producing heat with the lid closed. Don't put it in a bag while it is connected to a charger or power bank.
+- Don't use it together with other tools that change the same setting, such as LidAwake or Amphetamine.
+
+## Uninstall
+
+```bash
+sudo clamshellctl disable
+sudo rm /usr/local/bin/clamshellctl /Library/PrivilegedHelperTools/clamshellctl
+```
+
+If the Mac still won't sleep, run `sudo pmset -a disablesleep 0`.
+
+## How it works
+
+The daemon turns the system-wide `SleepDisabled` flag on when AC power is connected and off when it isn't. The [design document](docs/design.md) covers the details.
+
+## License
+
+[MIT](LICENSE)
