@@ -17,6 +17,7 @@ As of 27 December 2026. Manual tests ran on one MacBook with an M2 Pro and macOS
 | First install | `enable` on a Mac without earlier files | Daemon running, files owned by root |
 | Install with Homebrew | `brew install ant2012/tap/clamshellctl`, `brew test`, `brew audit` | Pass |
 | `enable` over an existing installation | Homebrew version over an earlier source build | Executable replaced, new daemon running |
+| Switching between Homebrew and source installs | `enable` from each in turn | Daemon runs the new copy, and only one `clamshellctl` link is left |
 | `disable` on AC, lid open | Run twice, then `enable` | Daemon stopped and removed from startup, sleep allowed, `enable` works again |
 | `report` | Run by hand, output searched for app, user and host names | About 7 seconds, no names found |
 | `status`, `logs` and command errors | Run by hand | Work as designed |

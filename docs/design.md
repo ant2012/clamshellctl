@@ -71,10 +71,12 @@ There is no configuration file or IPC. The presence of the launchd job means "en
 | Path | Purpose |
 |---|---|
 | `/Library/PrivilegedHelperTools/clamshellctl` | The executable, owned by `root:wheel`, mode 755 |
-| `/usr/local/bin/clamshellctl` | Symlink to the executable |
+| `/usr/local/bin/clamshellctl` | Symlink to the executable, for source installs only |
 | `/Library/LaunchDaemons/com.clamshellctl.daemon.plist` | launchd job with `RunAtLoad` and `KeepAlive` |
 
 The daemon must not run from the build folder or the Homebrew prefix. Both are writable by the user, so any process running as that user could replace the executable and gain root.
+
+Homebrew installs use Homebrew's own link instead, and `enable` removes the symlink above if an earlier install left it. With two links, the older copy could come first on the `PATH`, and running `enable` after an upgrade would reinstall the old version.
 
 `disable` removes the plist and keeps the executable and symlink, so `enable` can be run again.
 

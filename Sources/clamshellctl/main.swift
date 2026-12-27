@@ -2,7 +2,7 @@ import ClamshellCore
 import Foundation
 
 /// Must match the release tag. The Homebrew formula's test checks it.
-let version = "0.2.0"
+let version = "0.2.1"
 
 let usage = """
     Keeps a MacBook running with its lid closed while it is on AC power.

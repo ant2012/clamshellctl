@@ -10,12 +10,12 @@ It is a small command-line tool with a background daemon that starts at boot. Th
 
 ```bash
 brew install ant2012/tap/clamshellctl
-sudo "$(brew --prefix)/bin/clamshellctl" enable
+sudo clamshellctl enable
 ```
 
 Homebrew builds it from source, which needs the Xcode Command Line Tools (`xcode-select --install`).
 
-After each `brew upgrade`, run the `enable` command again. The daemon runs from its own copy that only root can change, and `enable` updates that copy.
+After each `brew upgrade`, run `sudo clamshellctl enable` again. The daemon runs from its own copy that only root can change, and `enable` updates that copy.
 
 ### From source
 
@@ -53,10 +53,13 @@ clamshellctl never sends anything by itself. The report contains your Mac model,
 
 ```bash
 sudo clamshellctl disable
-sudo rm /usr/local/bin/clamshellctl /Library/PrivilegedHelperTools/clamshellctl
+sudo rm /Library/PrivilegedHelperTools/clamshellctl
 ```
 
-If you installed it with Homebrew, also run `brew uninstall clamshellctl`.
+Then remove the command itself:
+
+- **Homebrew:** `brew uninstall clamshellctl`
+- **From source:** `sudo rm /usr/local/bin/clamshellctl`
 
 If the Mac still won't sleep, run `sudo pmset -a disablesleep 0`.
 

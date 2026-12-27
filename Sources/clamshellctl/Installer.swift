@@ -34,9 +34,16 @@ enum Installer {
     private static let files = FileManager.default
 
     static func enable() throws {
-        try checkLink()
-        try installExecutable()
-        try installLink()
+        guard let source = Bundle.main.executableURL?.resolvingSymlinksInPath().path else {
+            throw ControlError("can't find the clamshellctl executable")
+        }
+        // Homebrew has its own link. A second one could come first on the PATH, and `enable` would
+        // then reinstall the old version after an upgrade.
+        let fromHomebrew = source.contains("/Cellar/")
+
+        if !fromHomebrew { try checkLink() }
+        try installExecutable(from: source)
+        if fromHomebrew { try removeLink() } else { try installLink() }
         try installPlist()
 
         try unload()
@@ -81,10 +88,7 @@ enum Installer {
         }
     }
 
-    private static func installExecutable() throws {
-        guard let source = Bundle.main.executableURL?.resolvingSymlinksInPath().path else {
-            throw ControlError("can't find the clamshellctl executable")
-        }
+    private static func installExecutable(from source: String) throws {
         try createDirectory(Service.toolsDirectory)
         try requireRootOnly(Service.toolsDirectory)
         guard source != Service.executable else { return }
@@ -110,6 +114,11 @@ enum Installer {
         guard (try? files.destinationOfSymbolicLink(atPath: Service.link)) == nil else { return }
         try createDirectory((Service.link as NSString).deletingLastPathComponent)
         try files.createSymbolicLink(atPath: Service.link, withDestinationPath: Service.executable)
+    }
+
+    private static func removeLink() throws {
+        guard (try? files.destinationOfSymbolicLink(atPath: Service.link)) == Service.executable else { return }
+        try files.removeItem(atPath: Service.link)
     }
 
     private static func installPlist() throws {
