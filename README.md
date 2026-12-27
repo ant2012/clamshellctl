@@ -33,6 +33,8 @@ sudo clamshellctl enable     Start the daemon, now and at every boot
 sudo clamshellctl disable    Stop the daemon and restore normal sleep
 clamshellctl status          Show the current state
 clamshellctl logs [-f]       Show events from the last 24 hours, or follow new ones
+clamshellctl report          Print details for a bug report, without sending anything
+clamshellctl --version       Show the version
 ```
 
 ## Good to know
@@ -40,6 +42,12 @@ clamshellctl logs [-f]       Show events from the last 24 hours, or follow new o
 - While enabled and on AC, **all** sleep is blocked, including idle sleep and Apple menu > Sleep.
 - The Mac keeps producing heat with the lid closed. Don't put it in a bag while it is connected to a charger or power bank.
 - Don't use it together with other tools that change the same setting, such as LidAwake or Amphetamine.
+
+## Something wrong?
+
+[Open a bug report](https://github.com/ant2012/clamshellctl/issues/new?template=bug.yml) and paste the output of `clamshellctl report`. It covers the last 24 hours, so run it soon after the problem.
+
+clamshellctl never sends anything by itself. The report contains your Mac model, macOS version, and when your Mac slept, woke, and had its lid or power changed. It doesn't contain app names. Issues are public, so read it before you paste it.
 
 ## Uninstall
 

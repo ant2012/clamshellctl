@@ -25,4 +25,6 @@ jobs:
       - name: Run commands that don't need root
         run: |
           .build/release/clamshellctl --help
+          .build/release/clamshellctl --version
           .build/release/clamshellctl status
+          .build/release/clamshellctl report

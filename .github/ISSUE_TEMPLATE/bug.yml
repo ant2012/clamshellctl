@@ -1,0 +1,32 @@
+name: Bug report
+description: The Mac slept when it shouldn't have, didn't sleep when it should have, or something else went wrong
+labels: [bug]
+body:
+  - type: dropdown
+    id: problem
+    attributes:
+      label: What went wrong?
+      options:
+        - The Mac slept with the lid closed on AC power
+        - The Mac didn't sleep on battery
+        - The display stayed on or turned off unexpectedly
+        - Installing, updating or removing failed
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: What happened, and what did you expect?
+      description: Include roughly when it happened, and anything connected to the Mac, such as a display or dock.
+    validations:
+      required: true
+  - type: textarea
+    id: report
+    attributes:
+      label: Report
+      description: |
+        Paste the output of `clamshellctl report`. Issues are public, so read it first. It contains your Mac model, macOS version, and when your Mac slept, woke, and had its lid or power changed in the last 24 hours.
+      render: text
+    validations:
+      required: true

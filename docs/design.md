@@ -29,8 +29,10 @@ While the tool is enabled and on AC, all system sleep is blocked, including idle
 | `clamshellctl status` | No | Shows whether the daemon is running, the power source, the lid state and whether sleep is blocked |
 | `clamshellctl logs` | No | Shows events from the last 24 hours |
 | `clamshellctl logs -f` | No | Shows events as they happen, until interrupted |
+| `clamshellctl report` | No | Prints details for a bug report |
+| `clamshellctl --version` | No | Shows the version |
 
-`logs` needs an administrator account, because macOS limits access to the system log.
+`logs` and the daemon events in `report` need an administrator account, because macOS limits access to the system log.
 
 Commands exit with 0 on success and 1 on failure, with the reason on stderr. `enable` and `disable` are safe to repeat.
 
@@ -166,6 +168,20 @@ Example:
 
 The error "slept while sleep was blocked" means the tool failed at its main job. The daemon logs it when the Mac slept and the previous pass had confirmed that sleep was blocked.
 
+### Bug reports
+
+clamshellctl has no telemetry or crash reporting service, because a root daemon should not send data over the network. Users run `report`, read it and paste it into the GitHub issue form themselves.
+
+`report` prints:
+
+- the clamshellctl version, and the version of the daemon's own copy
+- the macOS version, Mac model and chip
+- the current status and the number of crash reports macOS has saved
+- daemon events from the last 24 hours
+- sleep and wake entries from `pmset -g log` for the last 24 hours, to compare with the daemon's events
+
+The macOS log can contain app names. `report` builds each line from the time, event type, sleep reason and power source only, so names are never copied.
+
 ## Code layout
 
 ```text
@@ -176,16 +192,19 @@ Sources/
     SystemState.swift     IOKit reads
     PowerControl.swift    pmset calls and confirmation
     SleepDetector.swift   Clock comparison
+    ReportFormat.swift    Log filtering for bug reports
   clamshellctl/
     main.swift            Command parsing
     Daemon.swift          Events, timer and signals
     Installer.swift       Files and launchd job
     Logs.swift            log show and log stream
+    Report.swift          Bug report contents
 Tests/
   ClamshellCoreTests/
     PolicyTests.swift
     SleepDetectorTests.swift
     CommandTests.swift
+    ReportFormatTests.swift
 ```
 
 `Policy` takes the current state and returns the actions to run, so every row in the behavior table can be unit tested without changing the Mac's settings.

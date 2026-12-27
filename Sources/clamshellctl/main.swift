@@ -1,6 +1,9 @@
 import ClamshellCore
 import Foundation
 
+/// Must match the release tag. The Homebrew formula's test checks it.
+let version = "0.2.0"
+
 let usage = """
     Keeps a MacBook running with its lid closed while it is on AC power.
 
@@ -9,6 +12,8 @@ let usage = """
       sudo clamshellctl disable    Stop the daemon and restore normal sleep
       clamshellctl status          Show the current state
       clamshellctl logs [-f]       Show events from the last 24 hours, or follow new ones
+      clamshellctl report          Print details for a bug report, without sending anything
+      clamshellctl --version       Show the version
     """
 
 func requireRoot(_ command: String) throws {
@@ -17,7 +22,7 @@ func requireRoot(_ command: String) throws {
     }
 }
 
-func printStatus() throws {
+func statusLines() throws -> [String] {
     let service = try Service.status()
     let state = SystemState.current()
     let daemon = switch (service.loaded, service.pid) {
@@ -25,10 +30,16 @@ func printStatus() throws {
     case (true, nil): "enabled, but not running"
     default: "disabled"
     }
-    print("Daemon:  \(daemon)")
-    print("Power:   \(state.power.rawValue)")
-    print("Lid:     \(describeLid(state.lidClosed))")
-    print("Sleep:   \(state.sleepBlocked.map { $0 ? "blocked" : "allowed" } ?? "unknown")")
+    return [
+        "Daemon:  \(daemon)",
+        "Power:   \(state.power.rawValue)",
+        "Lid:     \(describeLid(state.lidClosed))",
+        "Sleep:   \(state.sleepBlocked.map { $0 ? "blocked" : "allowed" } ?? "unknown")",
+    ]
+}
+
+func printStatus() throws {
+    print(try statusLines().joined(separator: "\n"))
 }
 
 do {
@@ -49,6 +60,10 @@ do {
         try Logs.show(follow: false)
     case ["logs", "-f"]:
         try Logs.show(follow: true)
+    case ["report"]:
+        try Report.run()
+    case ["--version"]:
+        print(version)
     case ["daemon"]:
         try requireRoot("daemon")
         Daemon().run()

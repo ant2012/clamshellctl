@@ -6,7 +6,7 @@ As of 27 December 2026. Manual tests ran on one MacBook with an M2 Pro and macOS
 
 | What | How | Result |
 |---|---|---|
-| Decisions, sleep detection and running commands | 17 unit tests, also run in CI | Pass |
+| Decisions, sleep detection, running commands and report filtering | 19 unit tests, also run in CI | Pass |
 | Stays awake with the lid closed on AC | Test script without the daemon, 3 minutes with a log entry every 5 seconds | No gaps |
 | Same, with the daemon | Lid closed for 13 minutes | No sleep in the daemon's log or the macOS power log |
 | Built-in display turns off | Watched the screen, without the daemon | Lit until `displaysleepnow` ran, then dark |
@@ -18,6 +18,7 @@ As of 27 December 2026. Manual tests ran on one MacBook with an M2 Pro and macOS
 | Install with Homebrew | `brew install ant2012/tap/clamshellctl`, `brew test`, `brew audit` | Pass |
 | `enable` over an existing installation | Homebrew version over an earlier source build | Executable replaced, new daemon running |
 | `disable` on AC, lid open | Run twice, then `enable` | Daemon stopped and removed from startup, sleep allowed, `enable` works again |
+| `report` | Run by hand, output searched for app, user and host names | About 7 seconds, no names found |
 | `status`, `logs` and command errors | Run by hand | Work as designed |
 
 ## Not tested
