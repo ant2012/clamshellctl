@@ -13,20 +13,14 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # One job, because macOS 27 runners are scarce.
   test:
-    name: Unit tests
+    name: Test and build
     runs-on: xcode-27
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
       - run: swift test
-
-  build:
-    name: Release build
-    runs-on: xcode-27
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v7
       - run: swift build -c release
       - name: Run commands that don't need root
         run: |
